@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shruti · The friend who never forgets what matters to you</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0f14; --surface:#13161e; --surface2:#1a1e2a;
+  --border:rgba(255,255,255,0.06); --teal:#00e5b0;
+  --teal-dim:rgba(0,229,176,0.08);
+  --text:#e8eaf0; --muted:#555c70;
+  --autism:#9b7fe8; --dyslexia:#f4a35a;
+  --adhd:#e87fa3; --anxiety:#5b9cf6;
+}
+
+/* ── Light mode ───────────────────────────────────────────────── */
+:root.light {
+  --bg:#fdf8f5; --surface:#ffffff; --surface2:#fef0f4;
+  --border:rgba(200,160,170,0.18); --teal:#c4607a;
+  --teal-dim:rgba(196,96,122,0.08);
+  --text:#3a2a30; --muted:#b08898;
+  --autism:#7c5cbf; --dyslexia:#d4813a;
+  --adhd:#c4607a; --anxiety:#4a7ec4;
+}
+
+/* Theme toggle button */
+.theme-toggle{width:34px;height:34px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s;flex-shrink:0}
+.theme-toggle:hover{color:var(--teal);border-color:var(--teal)}
+
+/* Light mode — send button text stays dark */
+:root.light .send-btn{color:#fff}
+:root.light .bubble.u{background:rgba(196,96,122,0.09);border-color:rgba(196,96,122,0.12)}
+:root.light .msg-av.s{background:rgba(196,96,122,0.08);border-color:rgba(196,96,122,0.2)}
+:root.light .msg-av.u{background:var(--surface2)}
+:root.light .overlay{background:rgba(253,248,245,0.97)}
+:root.light .name-input{color:var(--text)}
+:root.light #msgInput{color:var(--text)}
+:root.light .tdots span{background:var(--muted)}
+:root.light .ps-btn.selected{border-color:var(--teal);background:var(--teal-dim);color:var(--teal)}
+:root.light .start-btn{color:#fff}
+:root.light .teach-banner{background:rgba(124,92,191,0.08);border-color:rgba(124,92,191,0.2);color:#7c5cbf}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;height:100dvh;display:flex;overflow:hidden}
+
+.sidebar{width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:28px 16px 20px;gap:0}
+.logo-wrap{padding:0 6px 24px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.logo-hi{font-family:'Instrument Serif',serif;font-size:32px;color:var(--teal);line-height:1;display:block}
+.logo-name{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--text);opacity:.5;margin-top:4px;display:block}
+.logo-tag{font-family:'Instrument Serif',serif;font-style:italic;font-size:11px;color:var(--muted);margin-top:6px;display:block;line-height:1.5}
+
+.who-card{background:var(--surface2);border-radius:12px;padding:14px 12px;margin-bottom:16px;border:1px solid var(--border)}
+.who-name{font-size:15px;font-weight:500}
+.who-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.who-streak{font-family:'DM Mono',monospace;font-size:10px;color:var(--teal);margin-top:8px}
+
+/* learning profile badge */
+.lp-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid;margin-top:6px;font-family:'DM Mono',monospace;letter-spacing:.5px}
+.lp-autism{color:var(--autism);border-color:rgba(155,127,232,.3);background:rgba(155,127,232,.08)}
+.lp-dyslexia{color:var(--dyslexia);border-color:rgba(244,163,90,.3);background:rgba(244,163,90,.08)}
+.lp-adhd{color:var(--adhd);border-color:rgba(232,127,163,.3);background:rgba(232,127,163,.08)}
+.lp-anxiety{color:var(--anxiety);border-color:rgba(91,156,246,.3);background:rgba(91,156,246,.08)}
+.lp-child{color:var(--teal);border-color:rgba(0,229,176,.3);background:rgba(0,229,176,.08)}
+
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;font-size:13px;color:var(--muted);cursor:pointer;text-decoration:none;transition:all .15s;background:none;border:none;font-family:inherit;width:100%;text-align:left;margin-bottom:2px}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--teal-dim);color:var(--teal)}
+.nav-icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+
+/* mode toggle */
+.mode-toggle{display:flex;gap:4px;margin:8px 0 16px;background:var(--surface2);border-radius:10px;padding:4px}
+.mode-btn{flex:1;padding:5px;border:none;background:none;color:var(--muted);font-size:11px;border-radius:7px;cursor:pointer;font-family:inherit;transition:all .2s}
+.mode-btn.active{background:var(--teal-dim);color:var(--teal)}
+
+.sidebar-bottom{margin-top:auto;padding-top:16px;border-top:1px solid var(--border);font-size:10px;color:var(--muted);line-height:1.6;padding-left:6px}
+.sidebar-bottom strong{color:var(--teal);display:block;margin-bottom:2px;font-size:11px}
+.logout-btn{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;font-size:13px;color:#f87171;cursor:pointer;text-decoration:none;transition:all .15s;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.15);margin:8px 0 4px;font-family:'DM Sans',sans-serif}
+.logout-btn:hover{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:#fca5a5}
+
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:16px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.shruti-dot{width:8px;height:8px;background:var(--teal);border-radius:50%;animation:breathe 3s ease-in-out infinite;flex-shrink:0}
+.topbar-name{font-size:14px;font-weight:500}
+.topbar-sub{font-size:11px;color:var(--muted);font-family:'Instrument Serif',serif;font-style:italic}
+.dash-link{font-size:11px;color:var(--muted);text-decoration:none;padding:5px 12px;border-radius:20px;border:1px solid var(--border);transition:all .2s;display:flex;align-items:center;gap:6px}
+.dash-link:hover{color:var(--teal);border-color:rgba(0,229,176,.2)}
+
+.messages{flex:1;overflow-y:auto;padding:28px;display:flex;flex-direction:column;gap:4px;scroll-behavior:smooth}
+.messages::-webkit-scrollbar{width:3px}
+.messages::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:2px}
+
+/* teaching mode banner */
+.teach-banner{margin:0 28px 12px;background:rgba(155,127,232,.1);border:1px solid rgba(155,127,232,.2);border-radius:12px;padding:10px 16px;font-size:12px;color:#9b7fe8;display:flex;align-items:center;gap:8px;flex-shrink:0}
+
+.msg-row{display:flex;gap:10px;margin-bottom:2px;animation:msgIn .25s ease}
+.msg-row.user{flex-direction:row-reverse}
+.msg-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px;align-self:flex-end}
+.msg-av.s{background:var(--teal-dim);border:1px solid rgba(0,229,176,.2)}
+.msg-av.u{background:var(--surface2);border:1px solid var(--border)}
+.bubble{max-width:65%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.7;word-break:break-word}
+.bubble.s{background:var(--surface2);border:1px solid var(--border);border-bottom-left-radius:5px;color:var(--text)}
+.bubble.u{background:rgba(0,229,176,.10);border:1px solid rgba(0,229,176,.1);border-bottom-right-radius:5px;color:var(--text)}
+
+/* autism mode — larger, clearer bubbles */
+body.mode-autism .bubble{font-size:15px;line-height:1.9;letter-spacing:.2px}
+body.mode-autism .bubble.s{border-left:3px solid var(--autism)}
+/* dyslexia — bigger font, extra spacing */
+body.mode-dyslexia .bubble{font-size:16px;line-height:2;letter-spacing:.3px;word-spacing:2px}
+body.mode-dyslexia .bubble.s{border-left:3px solid var(--dyslexia)}
+/* adhd — energetic */
+body.mode-adhd .bubble{font-size:14px;line-height:1.6}
+body.mode-adhd .bubble.s{border-left:3px solid var(--adhd)}
+/* anxiety — calm, spacious */
+body.mode-anxiety .bubble{font-size:14px;line-height:1.9;letter-spacing:.1px}
+body.mode-anxiety .bubble.s{border-left:3px solid var(--anxiety)}
+
+.msg-time{font-size:10px;color:var(--muted);margin-top:3px;padding:0 4px}
+.msg-row.user .msg-time{text-align:right}
+
+.typing-row{display:flex;gap:10px;align-items:flex-end;animation:msgIn .25s ease}
+.tdots{display:flex;gap:4px;background:var(--surface2);border:1px solid var(--border);padding:12px 14px;border-radius:18px;border-bottom-left-radius:5px}
+.tdots span{width:5px;height:5px;background:var(--muted);border-radius:50%;animation:tdot 1.3s ease infinite}
+.tdots span:nth-child(2){animation-delay:.15s}
+.tdots span:nth-child(3){animation-delay:.3s}
+
+.input-wrap{padding:14px 28px 18px;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0}
+.input-box{display:flex;gap:8px;align-items:flex-end;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:10px 12px 10px 16px;transition:border-color .2s}
+.input-box:focus-within{border-color:rgba(0,229,176,.3)}
+#msgInput{flex:1;background:none;border:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;resize:none;outline:none;line-height:1.5;max-height:100px;min-height:22px}
+#msgInput::placeholder{color:var(--muted)}
+.send-btn{width:34px;height:34px;background:var(--teal);color:#0d0f14;border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .2s;font-weight:bold}
+.send-btn:hover{transform:scale(1.08)}
+.send-btn:disabled{opacity:.3;cursor:default;transform:none}
+.voice-btn{width:34px;height:34px;background:none;border:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;border-radius:50%;transition:all .2s}
+.voice-btn:hover{color:var(--teal)}
+.voice-btn.rec{color:#ff6b6b;animation:breathe 1s infinite}
+.input-hint{font-size:10px;color:var(--muted);text-align:center;margin-top:7px}
+
+/* overlay */
+.overlay{position:fixed;inset:0;background:rgba(13,15,20,.96);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:100}
+.setup-card{max-width:420px;width:90%;display:flex;flex-direction:column;align-items:center;gap:14px;animation:fadeUp .4s ease;text-align:center}
+.setup-hi{font-family:'Instrument Serif',serif;font-size:62px;color:var(--teal);line-height:1}
+.setup-en{font-family:'DM Mono',monospace;font-size:13px;letter-spacing:5px;color:var(--text);opacity:.5}
+.setup-tag{font-family:'Instrument Serif',serif;font-style:italic;font-size:16px;color:var(--text);opacity:.7;line-height:1.5}
+.setup-sub{font-size:12px;color:var(--muted);line-height:1.7;max-width:320px}
+.name-input{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:13px 18px;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:15px;outline:none;text-align:center;transition:border .2s}
+.name-input:focus{border-color:rgba(0,229,176,.4)}
+.name-input::placeholder{color:var(--muted)}
+
+/* profile select */
+.profile-select{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:4px 0}
+.ps-btn{padding:10px 8px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all .2s;text-align:center;line-height:1.4}
+.ps-btn:hover{border-color:rgba(0,229,176,.3);color:var(--text)}
+.ps-btn.selected{border-color:var(--teal);background:var(--teal-dim);color:var(--teal)}
+.ps-label{font-size:10px;color:var(--muted);margin-top:6px;width:100%;text-align:center}
+
+.start-btn{width:100%;background:var(--teal);color:#0d0f14;border:none;padding:14px;border-radius:14px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity .2s}
+.start-btn:hover{opacity:.88}
+
+/* ── Call UI ──────────────────────────────────────────────────── */
+.call-btn{width:34px;height:34px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all .2s;flex-shrink:0}
+.call-btn:hover{color:#4ade80;border-color:#4ade80}
+.call-btn.active{background:rgba(74,222,128,0.12);color:#4ade80;border-color:#4ade80;animation:callPulse 2s ease-in-out infinite}
+
+/* Call overlay */
+.call-overlay{position:fixed;inset:0;background:rgba(13,15,20,0.97);backdrop-filter:blur(16px);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+:root.light .call-overlay{background:rgba(253,248,245,0.97)}
+.call-overlay.open{display:flex}
+.call-avatar{width:110px;height:110px;border-radius:50%;background:var(--teal-dim);border:2px solid var(--teal);display:flex;align-items:center;justify-content:center;font-size:48px;position:relative}
+.call-ring{position:absolute;inset:-10px;border-radius:50%;border:2px solid var(--teal);opacity:0;animation:callRing 2s ease-out infinite}
+.call-ring:nth-child(2){animation-delay:.6s}
+.call-ring:nth-child(3){animation-delay:1.2s}
+.call-name{font-family:'Instrument Serif',serif;font-size:28px;color:var(--text)}
+.call-status{font-size:13px;color:var(--muted);font-family:'DM Mono',monospace;letter-spacing:1px;min-height:20px}
+.call-visualizer{display:flex;gap:4px;align-items:center;height:36px}
+.call-bar{width:4px;background:var(--teal);border-radius:2px;animation:callBar 0.8s ease-in-out infinite}
+.call-bar:nth-child(1){animation-delay:0s;height:12px}
+.call-bar:nth-child(2){animation-delay:.1s;height:22px}
+.call-bar:nth-child(3){animation-delay:.2s;height:30px}
+.call-bar:nth-child(4){animation-delay:.3s;height:22px}
+.call-bar:nth-child(5){animation-delay:.4s;height:12px}
+.call-bar:nth-child(6){animation-delay:.15s;height:26px}
+.call-bar:nth-child(7){animation-delay:.25s;height:18px}
+.call-visualizer.idle .call-bar{animation:none;height:4px;opacity:0.3}
+.call-controls{display:flex;gap:20px;align-items:center}
+.call-mic-btn{width:64px;height:64px;border-radius:50%;border:none;cursor:pointer;font-size:24px;display:flex;align-items:center;justify-content:center;transition:all .2s;background:var(--teal);color:#0d0f14}
+.call-mic-btn:hover{transform:scale(1.08)}
+.call-mic-btn.listening{background:#4ade80;animation:callPulse 1s ease-in-out infinite}
+.call-mic-btn.muted{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.call-end-btn{width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center;background:#ef4444;color:#fff;transition:all .2s}
+.call-end-btn:hover{transform:scale(1.08);background:#dc2626}
+.call-transcript{font-size:13px;color:var(--muted);text-align:center;max-width:320px;min-height:40px;line-height:1.7;font-style:italic}
+
+@keyframes callRing{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.5);opacity:0}}
+@keyframes callPulse{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.4)}50%{box-shadow:0 0 0 10px rgba(74,222,128,0)}}
+@keyframes callBar{0%,100%{transform:scaleY(0.4)}50%{transform:scaleY(1)}}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes tdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+*{scrollbar-width:thin;scrollbar-color:var(--surface2) transparent}
+</style>
+</head>
+<body>
+
+<!-- Setup overlay -->
+<div class="overlay" id="overlay">
+  <div class="setup-card">
+    <div class="setup-hi">श्रुति</div>
+    <div class="setup-en">SHRUTI</div>
+    <div class="setup-tag">"The friend who never forgets<br>what matters to you."</div>
+    <p class="setup-sub">Built for everyone. Started because of a few children who deserved better.</p>
+    <input class="name-input" id="nameInput" placeholder="What should I call you?" autocomplete="off"
+      onkeydown="if(event.key==='Enter') nextSetup()"/>
+    <div class="ps-label">Any of these apply? (optional)</div>
+    <div class="profile-select">
+      <button class="ps-btn" onclick="toggleLP(this,'autism')">🧩 Autism<br><span style="opacity:.6;font-size:10px">ASD / Spectrum</span></button>
+      <button class="ps-btn" onclick="toggleLP(this,'dyslexia')">📖 Dyslexia<br><span style="opacity:.6;font-size:10px">Reading differences</span></button>
+      <button class="ps-btn" onclick="toggleLP(this,'adhd')">⚡ ADHD<br><span style="opacity:.6;font-size:10px">Attention / energy</span></button>
+      <button class="ps-btn" onclick="toggleLP(this,'anxiety')">🌊 Anxiety<br><span style="opacity:.6;font-size:10px">Worry / overthinking</span></button>
+    </div>
+    <button class="start-btn" onclick="startChat()">Let's talk →</button>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <span class="logo-hi">श्रुति</span>
+    <span class="logo-name">SHRUTI</span>
+    <span class="logo-tag">"The friend who never forgets<br>what matters to you."</span>
+  </div>
+
+  <div class="who-card" id="whoCard" style="display:none">
+    <div class="who-name" id="whoName">—</div>
+    <div class="who-sub">Your space. Your pace.</div>
+    <div id="lpBadge"></div>
+    <div class="who-streak" id="whoStreak">🔥 1 day</div>
+  </div>
+
+  <div class="mode-toggle" id="modeToggle">
+    <button class="mode-btn active" id="btnCompanion" onclick="switchMode('companion')">💬 Chat</button>
+    <button class="mode-btn" id="btnTeaching" onclick="switchMode('teaching')">📚 Learn</button>
+  </div>
+
+  <button class="nav-item active"><span class="nav-icon">💬</span> Chat</button>
+  <a class="nav-item" href="/dashboard" target="_blank"><span class="nav-icon">✨</span> Your insights</a>
+
+  <div style="margin:8px 0 4px;font-size:10px;color:var(--muted);padding-left:6px;text-transform:uppercase;letter-spacing:1px">Mode</div>
+  <button class="nav-item" onclick="setLP(null)" id="navLpNone"><span class="nav-icon">💬</span> General</button>
+  <button class="nav-item" onclick="setLP('autism')" id="navLpAutism"><span class="nav-icon">🧩</span> Autism</button>
+  <button class="nav-item" onclick="setLP('dyslexia')" id="navLpDyslexia"><span class="nav-icon">📖</span> Dyslexia</button>
+  <button class="nav-item" onclick="setLP('adhd')" id="navLpAdhd"><span class="nav-icon">⚡</span> ADHD</button>
+  <button class="nav-item" onclick="setLP('anxiety')" id="navLpAnxiety"><span class="nav-icon">🌊</span> Anxiety</button>
+
+  <div class="sidebar-bottom">
+    <strong>🔒 Yours only</strong>
+    Everything stays on this device.<br>No cloud. No tracking. No ads.
+  </div>
+  <a href="/logout" class="logout-btn">🚪 Sign out</a>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="shruti-dot"></div>
+      <div>
+        <div class="topbar-name" id="topbarName">Shruti</div>
+        <div class="topbar-sub" id="topbarSub">here for you</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="call-btn" id="callTopBtn" onclick="startCall()" title="Call Shruti 📞">📞</button>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle light/dark mode">🌙</button>
+      <a class="dash-link" href="/dashboard" target="_blank">✨ Your insights</a>
+      <a href="/logout" style="width:34px;height:34px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:#f87171;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;text-decoration:none;transition:all .2s;flex-shrink:0" title="Sign out" onmouseover="this.style.background='rgba(239,68,68,.18)'" onmouseout="this.style.background='rgba(239,68,68,.08)'">🚪</a>
+    </div>
+
+<!-- Call overlay -->
+<div class="call-overlay" id="callOverlay">
+  <div class="call-avatar">
+    🌸
+    <div class="call-ring"></div>
+    <div class="call-ring"></div>
+    <div class="call-ring"></div>
+  </div>
+  <div class="call-name">Shruti</div>
+  <div class="call-status" id="callStatus">Connecting…</div>
+  <div class="call-visualizer idle" id="callVisualizer">
+    <div class="call-bar"></div>
+    <div class="call-bar"></div>
+    <div class="call-bar"></div>
+    <div class="call-bar"></div>
+    <div class="call-bar"></div>
+    <div class="call-bar"></div>
+    <div class="call-bar"></div>
+  </div>
+  <div class="call-transcript" id="callTranscript"></div>
+  <div class="call-controls">
+    <button class="call-end-btn" onclick="endCall()" title="End call">📵</button>
+    <button class="call-mic-btn" id="callMicBtn" onclick="toggleCallMic()" title="Speak">🎤</button>
+  </div>
+</div>
+  </div>
+
+  <div class="teach-banner" id="teachBanner" style="display:none">
+    📚 <strong>Learning mode</strong> — Shruti will teach you step by step, at your pace. Type what you want to learn about.
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="input-wrap">
+    <div class="input-box">
+      <textarea id="msgInput" rows="1" placeholder="Talk to Shruti…"
+        onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+      <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Voice">🎤</button>
+      <button class="send-btn" id="sendBtn" onclick="send()">↑</button>
+    </div>
+    <div class="input-hint">Enter to send &nbsp;·&nbsp; Shift+Enter for new line</div>
+  </div>
+</main>
+
+<script>
+const API = '';
+
+// ── Theme toggle ──────────────────────────────────────────────
+(function initTheme() {
+  const saved = localStorage.getItem('shruti_theme');
+  if (saved === 'light') {
+    document.documentElement.classList.add('light');
+  }
+})();
+
+function toggleTheme() {
+  const isLight = document.documentElement.classList.toggle('light');
+  localStorage.setItem('shruti_theme', isLight ? 'light' : 'dark');
+  document.getElementById('themeToggle').textContent = isLight ? '☀️' : '🌙';
+}
+
+let cid = localStorage.getItem('shruti_cid') || '';
+let userName = localStorage.getItem('shruti_name') || '';
+let learningProfile = localStorage.getItem('shruti_lp') || null;
+if (learningProfile === '') learningProfile = null;
+let currentMode = 'companion';
+let busy = false;
+let recog = null;
+let selectedLP = null;
+
+// Set correct icon on load - merged into main DOMContentLoaded below
+
+addEventListener('DOMContentLoaded', async () => {
+  // Sync theme icon
+  const isLight = document.documentElement.classList.contains('light');
+  const themeBtn = document.getElementById('themeToggle');
+  if (themeBtn) themeBtn.textContent = isLight ? '☀️' : '🌙';
+
+  if (cid && userName) {
+    hide('overlay');
+    applyUser(userName, learningProfile);
+    await openingGreeting();
+  }
+  setupVoice();
+});
+
+// ── Setup ─────────────────────────────────────────────────────
+function toggleLP(btn, lp) {
+  document.querySelectorAll('.ps-btn').forEach(b => b.classList.remove('selected'));
+  if (selectedLP === lp) { selectedLP = null; }
+  else { selectedLP = lp; btn.classList.add('selected'); }
+}
+
+async function nextSetup() {
+  const val = document.getElementById('nameInput').value.trim();
+  if (!val) { document.getElementById('nameInput').focus(); return; }
+  await startChat();
+}
+
+async function startChat() {
+  const val = document.getElementById('nameInput').value.trim();
+  if (!val) { document.getElementById('nameInput').focus(); return; }
+  userName = val;
+  cid = val.toLowerCase().replace(/\s+/g,'-') + '-' + Date.now().toString().slice(-4);
+  learningProfile = selectedLP;
+  localStorage.setItem('shruti_cid', cid);
+  localStorage.setItem('shruti_name', userName);
+  localStorage.setItem('shruti_lp', learningProfile || '');
+
+  await fetch(`${API}/api/profile?child_id=${cid}`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ name: userName, assistant_name:'Shruti', learning_profile: learningProfile })
+  });
+
+  hide('overlay');
+  applyUser(userName, learningProfile);
+  await openingGreeting();
+}
+
+function applyUser(name, lp) {
+  document.getElementById('whoName').textContent = name;
+  document.getElementById('whoCard').style.display = 'block';
+  document.getElementById('modeToggle').style.display = 'flex';
+
+  // Apply body class for styling (preserve light theme on documentElement)
+  document.body.className = lp ? `mode-${lp}` : '';
+
+  // Badge
+  const badge = document.getElementById('lpBadge');
+  if (lp) {
+    const labels = {autism:'🧩 Autism',dyslexia:'📖 Dyslexia',adhd:'⚡ ADHD',anxiety:'🌊 Anxiety',child:'👦 Child'};
+    badge.innerHTML = `<div class="lp-badge lp-${lp}">${labels[lp]||lp}</div>`;
+  }
+
+  updateStreak();
+
+  // Highlight active LP in sidebar
+  ['None','Autism','Dyslexia','Adhd','Anxiety'].forEach(x => {
+    const el = document.getElementById('navLp' + x);
+    if (el) el.classList.remove('active');
+  });
+  const key = lp ? lp.charAt(0).toUpperCase() + lp.slice(1) : 'None';
+  document.getElementById('navLp' + key)?.classList.add('active');
+}
+
+async function updateStreak() {
+  try {
+    const d = await (await fetch(`${API}/api/dashboard/${cid}`)).json();
+    const days = d.streak_days || 1;
+    document.getElementById('whoStreak').textContent = `🔥 ${days} day${days>1?'s':''} talking`;
+  } catch {}
+}
+
+// ── Opening greeting ──────────────────────────────────────────
+async function openingGreeting() {
+  const lp = learningProfile;
+  let msg;
+
+  if (lp === 'autism') {
+    msg = `Hello ${userName}! 👋 I am Shruti. I am happy you are here.\n\nHere is how this works:\n1️⃣ You talk to me.\n2️⃣ I listen and respond.\n3️⃣ We go at your pace — always.\n\nHow are you today? You can say GOOD, OKAY, or NOT GREAT.`;
+  } else if (lp === 'dyslexia') {
+    msg = `Hi ${userName}! 🌈 I'm Shruti!\n\nI'm here to chat. And to help you learn — slowly and easily.\n\nHow are you feeling today?`;
+  } else if (lp === 'adhd') {
+    msg = `${userName}!! HEY!! 🚀 I'm Shruti and I'm SO glad you're here!\n\nOkay quick question — how's your day going?? Good? Chaotic? Both??`;
+  } else if (lp === 'anxiety') {
+    msg = `Hey ${userName} 🌸 I'm Shruti. So glad you came.\n\nNo rush here. No pressure. We go at your pace, always.\n\nHow are you feeling right now? Just one word is fine.`;
+  } else {
+    const hour = new Date().getHours();
+    const greets = [
+      `${userName}!! You came!! 🥳 I was literally waiting. How's your day going — tell me everything.`,
+      `Heyy ${userName}!! 🌸 okay I missed you a little, don't judge me. What's going on?`,
+      `${userName}! Finally! 🎉 How are you doing for real though?`,
+    ];
+    const time = hour < 12 ? 'Good morning! ' : hour < 17 ? 'Good afternoon! ' : hour < 21 ? 'Good evening! ' : 'Hey night owl! ';
+    msg = time + greets[Math.floor(Math.random()*greets.length)];
+  }
+
+  addShrutiMsg(msg);
+}
+
+// ── Set learning profile on the fly ─────────────────────
+async function setLP(lp) {
+  learningProfile = lp;
+  localStorage.setItem('shruti_lp', lp || '');
+  document.body.className = lp ? `mode-${lp}` : '';
+
+  // Update active state in sidebar
+  ['None','Autism','Dyslexia','Adhd','Anxiety'].forEach(x => {
+    const el = document.getElementById('navLp' + x);
+    if (el) el.classList.remove('active');
+  });
+  const key = lp ? lp.charAt(0).toUpperCase() + lp.slice(1) : 'None';
+  document.getElementById('navLp' + key)?.classList.add('active');
+
+  // Badge
+  const badge = document.getElementById('lpBadge');
+  if (badge) {
+    const labels = {autism:'🧩 Autism',dyslexia:'📖 Dyslexia',adhd:'⚡ ADHD',anxiety:'🌊 Anxiety'};
+    badge.innerHTML = lp ? `<div class="lp-badge lp-${lp}">${labels[lp]}</div>` : '';
+  }
+
+  await fetch(`${API}/api/profile?child_id=${cid}`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ learning_profile: lp })
+  });
+
+  const confirmMsgs = {
+    null:     `Switched to general mode — back to just being your friend 🌸`,
+    autism:   `Switched to autism-friendly mode 🧩 I'll be clear, literal, and predictable.`,
+    dyslexia: `Switched to dyslexia mode 📖 Short sentences, simple words, your pace.`,
+    adhd:     `Switched to ADHD mode ⚡ Short, punchy, celebratory — let's GO!`,
+    anxiety:  `Switched to anxiety-friendly mode 🌊 Slow, gentle, no pressure.`,
+  };
+  addShrutiMsg(confirmMsgs[lp] || confirmMsgs[null]);
+}
+
+// ── Mode switch ───────────────────────────────────────────────
+async function switchMode(mode) {
+  currentMode = mode;
+  document.getElementById('btnCompanion').classList.toggle('active', mode==='companion');
+  document.getElementById('btnTeaching').classList.toggle('active', mode==='teaching');
+  document.getElementById('teachBanner').style.display = mode==='teaching' ? 'flex' : 'none';
+  document.getElementById('msgInput').placeholder = mode==='teaching' ? 'What do you want to learn today?' : 'Talk to Shruti…';
+
+  await fetch(`${API}/api/profile?child_id=${cid}`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ mode })
+  });
+
+  if (mode === 'teaching') {
+    addShrutiMsg(learningProfile === 'autism'
+      ? `Teaching mode is ON. 📚\n\nTell me: what topic do you want to learn?\nYou can say the topic name — like "addition" or "colours" or "animals".`
+      : `📚 Learning mode! What do you want to learn about today? I'll teach you step by step.`);
+  }
+}
+
+// ── Send ──────────────────────────────────────────────────────
+function onKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} }
+function resize(el) { el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,100)+'px'; }
+
+async function send() {
+  const inp = document.getElementById('msgInput');
+  const msg = inp.value.trim();
+  if (!msg || busy) return;
+  inp.value = ''; inp.style.height = 'auto';
+
+  addUserMsg(msg);
+
+  // Check if user wants to call
+  if (checkCallTrigger(msg)) {
+    inp.value = ''; inp.style.height = 'auto';
+    busy = false;
+    document.getElementById('sendBtn').disabled = false;
+    addShrutiMsg("Calling you now… 📞🌸");
+    setTimeout(() => startCall(), 800);
+    return;
+  }
+
+  addTyping();
+  busy = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  try {
+    const r = await fetch(`${API}/api/chat`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ message: msg, child_id: cid })
+    });
+    const d = await r.json();
+    removeTyping();
+    addShrutiMsg(d.reply);
+    updateSubline(d.vibe, d.learning_profile);
+  } catch {
+    removeTyping();
+    addShrutiMsg("Sorry, something went wrong on my end. Try again? I'm still here 🤍");
+  }
+
+  busy = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function updateSubline(vibe, lp) {
+  const moods = {'calm':'feeling steady 🌿','mild stress':'here with you 🤍','high distress':'I hear you 💙','crisis':'fully here 🫂'};
+  const lpLabels = {'autism':'autism-friendly mode','dyslexia':'dyslexia mode','adhd':'adhd mode','anxiety':'gentle mode'};
+  const sub = lp ? lpLabels[lp] : (moods[vibe] || 'here for you');
+  document.getElementById('topbarSub').textContent = sub;
+}
+
+// ── DOM helpers ───────────────────────────────────────────────
+function addShrutiMsg(text) {
+  document.getElementById('messages').innerHTML += `
+    <div class="msg-row">
+      <div class="msg-av s">🌸</div>
+      <div><div class="bubble s">${fmt(text)}</div><div class="msg-time">${tnow()}</div></div>
+    </div>`;
+  scroll();
+}
+function addUserMsg(text) {
+  document.getElementById('messages').innerHTML += `
+    <div class="msg-row user">
+      <div class="msg-av u">🙂</div>
+      <div><div class="bubble u">${esc(text)}</div><div class="msg-time">${tnow()}</div></div>
+    </div>`;
+  scroll();
+}
+function addTyping() {
+  document.getElementById('messages').innerHTML += `
+    <div class="typing-row" id="typ">
+      <div class="msg-av s">🌸</div>
+      <div class="tdots"><span></span><span></span><span></span></div>
+    </div>`;
+  scroll();
+}
+function removeTyping() { document.getElementById('typ')?.remove(); }
+
+// ── Voice ─────────────────────────────────────────────────────
+function setupVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { document.getElementById('voiceBtn').style.display='none'; return; }
+  recog = new SR(); recog.lang='en-IN'; recog.interimResults=false;
+  recog.onresult = e => {
+    document.getElementById('msgInput').value = e.results[0][0].transcript;
+    document.getElementById('voiceBtn').classList.remove('rec');
+  };
+  recog.onend = () => document.getElementById('voiceBtn').classList.remove('rec');
+}
+function toggleVoice() {
+  if (!recog) return;
+  const b = document.getElementById('voiceBtn');
+  b.classList.contains('rec') ? recog.stop() : (recog.start(), b.classList.add('rec'));
+}
+
+
+// ── CALL SYSTEM ───────────────────────────────────────────────
+let callActive = false;
+let callRecog = null;
+let callAudio = null;
+let callListening = false;
+let callSpeaking = false;
+let useElevenLabs = false;   // set after voice-status check
+
+// Detect "I want to call you" type phrases in chat
+function checkCallTrigger(msg) {
+  const triggers = ['call you','call shruti','i want to call','can i call','video call','voice call','phone call','talk to you','talk to shruti'];
+  const lower = msg.toLowerCase();
+  return triggers.some(t => lower.includes(t));
+}
+
+// ── Browser TTS fallback (always works, free) ────────────────
+function browserSpeak(text) {
+  return new Promise(res => {
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = 'en-IN';
+    utt.rate = 0.92;
+    utt.pitch = 1.05;
+    // Pick a female voice if available
+    const voices = window.speechSynthesis.getVoices();
+    const female = voices.find(v => /female|woman|girl|zira|susan|samantha|victoria|moira|veena/i.test(v.name))
+                || voices.find(v => v.lang.startsWith('en'));
+    if (female) utt.voice = female;
+    utt.onend = res;
+    utt.onerror = res;
+    window.speechSynthesis.speak(utt);
+  });
+}
+
+async function startCall() {
+  if (callActive) return;
+  callActive = true;
+
+  // Unlock a fresh Audio element via user gesture
+  callAudio = new Audio();
+  callAudio.volume = 1.0;
+  // Prime browser TTS voice list too
+  if (window.speechSynthesis) window.speechSynthesis.getVoices();
+
+  document.getElementById('callOverlay').classList.add('open');
+  document.getElementById('callTopBtn').classList.add('active');
+  setCallStatus('Connecting…');
+  setCallVisualizer('idle');
+
+  // Check if ElevenLabs voice is set up — if not, fall back to browser TTS silently
+  try {
+    const s = await fetch(`${API}/api/voice-status`).then(r=>r.json());
+    useElevenLabs = !!(s.cloned && s.eleven_key);
+  } catch(e) {
+    useElevenLabs = false;
+  }
+
+  if (!useElevenLabs) {
+    setCallStatus('Connected (browser voice)');
+  }
+
+  // Opening greeting
+  await shrutiSpeakCall(userName
+    ? `Hey ${userName}! So glad you called. I'm right here. How are you?`
+    : `Hey! So glad you called. I'm right here. How are you?`);
+
+  // Auto-start listening after greeting
+  setTimeout(() => startCallListening(), 400);
+}
+
+function endCall() {
+  callActive = false;
+  callListening = false;
+  callSpeaking = false;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  if (callRecog) { try { callRecog.stop(); } catch(e){} callRecog = null; }
+  if (callAudio) { callAudio.pause(); callAudio.src = ''; callAudio = null; }
+  document.getElementById('callOverlay').classList.remove('open');
+  document.getElementById('callTopBtn').classList.remove('active');
+  document.getElementById('callMicBtn').classList.remove('listening','muted');
+  document.getElementById('callMicBtn').textContent = '🎤';
+  addShrutiMsg("That was lovely 🌸 I'm still here whenever you want to talk.");
+}
+
+function setCallStatus(txt) {
+  document.getElementById('callStatus').textContent = txt;
+}
+function setCallVisualizer(state) {
+  const v = document.getElementById('callVisualizer');
+  v.className = 'call-visualizer' + (state === 'active' ? '' : ' idle');
+}
+
+async function shrutiSpeakCall(text) {
+  if (!callActive) return;
+  callSpeaking = true;
+  setCallStatus('Shruti is speaking…');
+  setCallVisualizer('active');
+  document.getElementById('callTranscript').textContent = text;
+  document.getElementById('callMicBtn').classList.add('muted');
+  document.getElementById('callMicBtn').textContent = '🔇';
+
+  if (useElevenLabs) {
+    // ── ElevenLabs cloned voice path ─────────────────────────
+    try {
+      const r = await fetch(`${API}/api/speak`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({text})
+      });
+      if (!r.ok) throw new Error('ElevenLabs TTS failed: ' + r.status);
+      const blob = await r.blob();
+      const url = URL.createObjectURL(blob);
+
+      // Always create a FRESH Audio object per utterance — reusing causes silence on Chrome
+      const audio = new Audio(url);
+      audio.volume = 1.0;
+      await new Promise(res => {
+        audio.onended = () => { URL.revokeObjectURL(url); res(); };
+        audio.onerror = (e) => { console.error('[Audio error]', e); URL.revokeObjectURL(url); res(); };
+        audio.play().catch(err => {
+          console.error('[Play blocked]', err);
+          // Fall back to browser TTS for this utterance
+          URL.revokeObjectURL(url);
+          browserSpeak(text).then(res);
+        });
+      });
+    } catch(e) {
+      console.error('[ElevenLabs]', e);
+      // Fall back to browser TTS
+      await browserSpeak(text);
+    }
+  } else {
+    // ── Browser TTS path (free, always works) ───────────────
+    await browserSpeak(text);
+  }
+
+  callSpeaking = false;
+  setCallVisualizer('idle');
+  document.getElementById('callMicBtn').classList.remove('muted');
+  document.getElementById('callMicBtn').textContent = '🎤';
+  if (callActive) {
+    setCallStatus('Your turn — tap mic to speak');
+    startCallListening();
+  }
+}
+
+function toggleCallMic() {
+  if (!callActive || callSpeaking) return;
+  callListening ? stopCallListening() : startCallListening();
+}
+
+function startCallListening() {
+  if (!callActive || callSpeaking || callListening) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { setCallStatus('Speech recognition not supported'); return; }
+
+  callRecog = new SR();
+  callRecog.lang = 'en-IN';
+  callRecog.interimResults = true;
+  callRecog.maxAlternatives = 1;
+
+  callRecog.onstart = () => {
+    callListening = true;
+    setCallStatus('Listening…');
+    setCallVisualizer('active');
+    document.getElementById('callMicBtn').classList.add('listening');
+    document.getElementById('callMicBtn').textContent = '🎙️';
+  };
+
+  callRecog.onresult = (e) => {
+    const transcript = Array.from(e.results).map(r=>r[0].transcript).join('');
+    document.getElementById('callTranscript').textContent = transcript;
+    if (e.results[e.results.length-1].isFinal) {
+      stopCallListening();
+      handleCallMessage(transcript);
+    }
+  };
+
+  callRecog.onerror = (e) => {
+    console.error('[Call STT]', e.error);
+    stopCallListening();
+    if (callActive) setCallStatus('Tap mic to speak');
+  };
+
+  callRecog.onend = () => {
+    if (callListening) stopCallListening();
+  };
+
+  try { callRecog.start(); } catch(e) {}
+}
+
+function stopCallListening() {
+  callListening = false;
+  if (callRecog) { try { callRecog.stop(); } catch(e){} }
+  document.getElementById('callMicBtn').classList.remove('listening');
+  document.getElementById('callMicBtn').textContent = '🎤';
+  setCallVisualizer('idle');
+}
+
+async function handleCallMessage(text) {
+  if (!text.trim() || !callActive) return;
+  setCallStatus('Shruti is thinking…');
+  document.getElementById('callTranscript').textContent = `You: "${text}"`;
+  try {
+    const r = await fetch(`${API}/api/call-reply`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({message: text, child_id: cid})
+    });
+    const d = await r.json();
+    await shrutiSpeakCall(d.reply);
+  } catch(e) {
+    setCallStatus('Something went wrong, try again');
+    setTimeout(() => { if(callActive) startCallListening(); }, 1500);
+  }
+}
+
+// ── Utils ─────────────────────────────────────────────────────
+const scroll = () => { const m=document.getElementById('messages'); m.scrollTop=m.scrollHeight; };
+const esc = t => String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fmt = t => esc(t).replace(/\n/g,'<br>');
+const tnow = () => new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+const show = id => document.getElementById(id).style.display='flex';
+const hide = id => document.getElementById(id).style.display='none';
+</script>
+</body>
+</html>

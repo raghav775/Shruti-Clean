@@ -1,0 +1,6 @@
+flask
+flask-cors
+langdetect
+cryptography
+requests
+gunicorn

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shruti · Your Insights</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital,wght@0,400;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0d0f14;--surface:#13161e;--surface2:#1a1e2a;--border:rgba(255,255,255,0.06);--teal:#00e5b0;--teal-dim:rgba(0,229,176,0.08);--text:#e8eaf0;--muted:#555c70;--warm:#f4a35a;--purple:#9b7fe8;--pink:#e87fa3}
+:root.light{--bg:#fdf8f5;--surface:#ffffff;--surface2:#fef0f4;--border:rgba(200,160,170,0.18);--teal:#c4607a;--teal-dim:rgba(196,96,122,0.08);--text:#3a2a30;--muted:#b08898;--warm:#d4813a;--purple:#7c5cbf;--pink:#c4607a}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+.nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.nav-left{display:flex;align-items:center;gap:14px}
+.nav-logo{font-family:'Instrument Serif',serif;font-size:24px;color:var(--teal)}
+.nav-title{font-size:13px;color:var(--text);opacity:.6;font-family:'DM Mono',monospace;letter-spacing:1px}
+.nav-right{display:flex;align-items:center;gap:10px}
+.back-btn{font-size:12px;color:var(--muted);text-decoration:none;padding:6px 14px;border-radius:20px;border:1px solid var(--border);transition:all .2s}
+.back-btn:hover{color:var(--teal);border-color:rgba(0,229,176,.2)}
+.live-badge{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--teal);padding:5px 12px;border-radius:20px;background:var(--teal-dim);border:1px solid rgba(0,229,176,.12)}
+.live-dot{width:6px;height:6px;background:var(--teal);border-radius:50%;animation:pulse 2s infinite}
+.theme-toggle{width:32px;height:32px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s}
+.page{max-width:1100px;margin:0 auto;padding:32px 24px;display:flex;flex-direction:column;gap:20px;opacity:0;transition:opacity .4s ease}
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px 36px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.hero-left{display:flex;flex-direction:column;gap:10px}
+.hero-hi{font-family:'Instrument Serif',serif;font-size:13px;color:var(--teal);letter-spacing:.5px}
+.hero-name{font-family:'Instrument Serif',serif;font-size:36px;color:var(--text);line-height:1.1}
+.hero-desc{font-size:13px;color:var(--muted);line-height:1.7;max-width:480px}
+.hero-stats{display:flex;gap:28px;flex-shrink:0}
+.hstat{display:flex;flex-direction:column;gap:3px;text-align:center}
+.hstat-val{font-family:'DM Mono',monospace;font-size:22px;color:var(--teal)}
+.hstat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px 24px}
+.card-title{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.chart-box{position:relative;height:170px;width:100%}
+.chart-empty{height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:12px;gap:8px;opacity:.7}
+.chart-empty span{font-size:28px}
+.vibe-rows{display:flex;flex-direction:column;gap:11px}
+.vibe-row{display:flex;align-items:center;gap:10px}
+.vibe-name{font-size:12px;color:var(--text);width:115px;flex-shrink:0}
+.vibe-track{flex:1;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.vibe-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.vibe-count{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);width:24px;text-align:right;flex-shrink:0}
+.themes{display:flex;flex-wrap:wrap;gap:8px;min-height:36px}
+.theme-chip{padding:6px 14px;border-radius:20px;font-size:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);display:flex;align-items:center;gap:6px}
+.theme-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.highlights{display:flex;flex-direction:column;gap:10px;min-height:60px}
+.highlight-item{padding:13px 16px;background:var(--surface2);border-radius:12px;border:1px solid var(--border);position:relative;overflow:hidden}
+.highlight-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--teal))}
+.hi-date{font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:6px}
+.hi-text{font-size:13px;color:var(--text);line-height:1.55}
+.hi-mood{font-size:11px;color:var(--muted);margin-top:6px;font-family:'Instrument Serif',serif;font-style:italic}
+.lift-drain{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ld-box{background:var(--surface2);border-radius:12px;padding:14px 16px;border:1px solid var(--border)}
+.ld-title{font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.ld-item{font-size:12px;color:var(--text);padding:5px 0;border-bottom:1px solid var(--border)}
+.ld-item:last-child{border:none}
+.ld-empty{font-size:11px;color:var(--muted);padding:4px 0;font-style:italic}
+.streak-row{display:flex;gap:4px;flex-wrap:wrap}
+.streak-day{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);background:var(--surface2);border:1px solid var(--border)}
+.streak-day.active{background:var(--teal-dim);border-color:rgba(0,229,176,.2);color:var(--teal)}
+.streak-day.today{background:var(--teal);color:#0d0f14;font-weight:600}
+.sees-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sees-item{background:var(--surface2);border-radius:10px;padding:13px 14px;border:1px solid var(--border)}
+.sees-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px}
+.sees-tags{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.sees-tag{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--text)}
+.privacy{background:var(--teal-dim);border:1px solid rgba(0,229,176,.1);border-radius:14px;padding:16px 22px;display:flex;align-items:center;gap:16px;font-size:12px;color:var(--muted)}
+.privacy strong{color:var(--teal);margin-right:6px}
+.muted-text{color:var(--muted);font-size:12px;font-style:italic}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+*{scrollbar-width:thin;scrollbar-color:var(--surface2) transparent}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-left">
+    <div class="nav-logo">श्रुति</div>
+    <div class="nav-title">Your Insights</div>
+  </div>
+  <div class="nav-right">
+    <div class="live-badge"><div class="live-dot"></div> Live</div>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
+    <a class="back-btn" href="/">← Back to chat</a>
+  </div>
+</nav>
+
+<div class="page" id="page">
+
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-hi">✨ Here's what Shruti knows about you</div>
+      <div class="hero-name" id="heroName">…</div>
+      <div class="hero-desc" id="heroDesc">Loading your story…</div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-val" id="statMsgs">—</div><div class="hstat-label">messages</div></div>
+      <div class="hstat"><div class="hstat-val" id="statMems">—</div><div class="hstat-label">things remembered</div></div>
+      <div class="hstat"><div class="hstat-val" id="statDays">—</div><div class="hstat-label">days talking</div></div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <div class="card-title">📈 Your energy over time</div>
+      <div id="chartWrap"><div class="chart-box"><canvas id="moodChart"></canvas></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🎭 How you've been feeling</div>
+      <div class="vibe-rows" id="vibeRows"><span class="muted-text">Checking in…</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💬 What you talk about most</div>
+    <div class="themes" id="themes"><span class="muted-text">Keep talking — I'll start seeing patterns 🌱</span></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">🌟 What shapes your day</div>
+      <div class="lift-drain">
+        <div class="ld-box">
+          <div class="ld-title" style="color:var(--teal)">☀️ Lifts you up</div>
+          <div id="liftsEl"><div class="ld-empty">still learning…</div></div>
+        </div>
+        <div class="ld-box">
+          <div class="ld-title" style="color:var(--warm)">🌧 Weighs on you</div>
+          <div id="drainsEl"><div class="ld-empty">still learning…</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">💌 Conversation highlights</div>
+      <div class="highlights" id="highlightsEl"><div class="muted-text" style="padding:20px 0">Your highlights will appear here as you chat 🌸</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔥 Your talking streak</div>
+    <div class="streak-row" id="streakRow"></div>
+  </div>
+
+  <div class="card" id="seesYouCard" style="display:none">
+    <div class="card-title">🧠 What Shruti has noticed about you</div>
+    <div class="sees-grid" id="seesYouGrid"></div>
+  </div>
+
+  <div class="privacy">
+    <span style="font-size:20px">🔒</span>
+    <div><strong>This is yours, only yours.</strong> Everything Shruti knows lives on this device. Zero cloud. Zero tracking. Zero ads.</div>
+  </div>
+
+</div>
+
+<script>
+// Theme
+(function(){ if(localStorage.getItem('shruti_theme')==='light') document.documentElement.classList.add('light'); })();
+function toggleTheme(){
+  const l=document.documentElement.classList.toggle('light');
+  localStorage.setItem('shruti_theme',l?'light':'dark');
+  document.getElementById('themeToggle').textContent=l?'☀️':'🌙';
+  if(chartInst){ const c=colors(); chartInst.data.datasets[0].borderColor=c.line; chartInst.data.datasets[0].backgroundColor=c.fill; chartInst.options.scales.y.ticks.color=c.tick; chartInst.options.scales.y.grid.color=c.grid; chartInst.update('none'); }
+}
+addEventListener('DOMContentLoaded',()=>{ document.getElementById('themeToggle').textContent=document.documentElement.classList.contains('light')?'☀️':'🌙'; });
+
+// CID — from URL param or localStorage
+const cid = new URLSearchParams(location.search).get('cid') || localStorage.getItem('shruti_cid') || 'default';
+const userName = localStorage.getItem('shruti_name') || 'You';
+
+// ── Chart singleton ──────────────────────────────────────────
+let chartInst = null;
+function colors(){
+  const l=document.documentElement.classList.contains('light');
+  return { line:l?'#c4607a':'#00e5b0', fill:l?'rgba(196,96,122,0.07)':'rgba(0,229,176,0.06)', tick:l?'#b08898':'#555c70', grid:l?'rgba(0,0,0,0.04)':'rgba(255,255,255,0.03)' };
+}
+function buildChart(){
+  const canvas=document.getElementById('moodChart'); if(!canvas) return;
+  const c=colors();
+  chartInst=new Chart(canvas.getContext('2d'),{
+    type:'line',
+    data:{ labels:[], datasets:[{ data:[], borderColor:c.line, backgroundColor:c.fill, borderWidth:1.8, fill:true, tension:0.45, pointRadius:0, pointHoverRadius:5 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false, animation:{duration:400},
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx=>['really hard 💔','hard 😔','okay 🌿','great ✨'][ctx.raw]||'' } } },
+      scales:{
+        y:{ min:0,max:3, ticks:{color:c.tick,font:{size:9},callback:v=>['hard','okay','good','great'][v]||''}, grid:{color:c.grid}, border:{display:false} },
+        x:{ ticks:{display:false}, grid:{display:false}, border:{display:false} }
+      }
+    }
+  });
+}
+function updateChart(tl){
+  const wrap=document.getElementById('chartWrap'); if(!wrap) return;
+  if(!tl||!tl.length){
+    if(chartInst){ chartInst.destroy(); chartInst=null; }
+    wrap.innerHTML='<div class="chart-empty"><span>📊</span>Start chatting — your energy graph will appear here</div>';
+    return;
+  }
+  if(!document.getElementById('moodChart')){
+    wrap.innerHTML='<div class="chart-box"><canvas id="moodChart"></canvas></div>';
+    chartInst=null;
+  }
+  if(!chartInst) buildChart();
+  if(!chartInst) return;
+  chartInst.data.labels=tl.map((_,i)=>i+1);
+  chartInst.data.datasets[0].data=tl.map(e=>3-(e.distress||0));
+  chartInst.update('active');
+}
+
+// ── DOM updaters ─────────────────────────────────────────────
+function upHero(d){
+  const name=d.child_name||userName;
+  document.getElementById('heroName').textContent=name;
+  document.getElementById('statMsgs').textContent=d.total_messages||0;
+  document.getElementById('statMems').textContent=d.memory_count||0;
+  document.getElementById('statDays').textContent=d.streak_days||1;
+  document.getElementById('heroDesc').textContent=d.personality_summary||buildSummary(d,name);
+}
+function buildSummary(d,name){
+  const msgs=d.total_messages||0;
+  if(!msgs) return `${name} just started talking to Shruti. The more you share, the better Shruti gets to know you. 🌱`;
+  if(msgs<5)  return `${name} is just getting started. Shruti is listening and learning. Keep going 🌱`;
+  const top=Object.entries(d.vibe_counts||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||'calm';
+  const m={'calm':'mostly calm and grounded','mild stress':'navigating some real things','high distress':'going through a lot','crisis':'carrying something heavy'};
+  return `${name} is ${m[top]||'full of depth'}. Shruti notices what matters to you, what weighs on you, and what lights you up 🤍`;
+}
+function upVibes(vibes){
+  const el=document.getElementById('vibeRows'); if(!el) return;
+  const labels={'calm':{l:'Calm & grounded',c:'#00e5b0'},'mild stress':{l:'A bit much',c:'#f4a35a'},'high distress':{l:'Going through it',c:'#e87fa3'},'crisis':{l:'Really struggling',c:'#ff6b6b'}};
+  const total=Object.values(vibes).reduce((a,b)=>a+b,0)||1;
+  el.innerHTML=Object.entries(labels).map(([k,v])=>{
+    const n=vibes[k]||0,pct=Math.round(n/total*100);
+    return `<div class="vibe-row"><div class="vibe-name" style="color:${v.c}">${v.l}</div><div class="vibe-track"><div class="vibe-fill" style="width:${pct}%;background:${v.c}"></div></div><div class="vibe-count">${n}</div></div>`;
+  }).join('');
+}
+function upThemes(themes){
+  const el=document.getElementById('themes'); if(!el) return;
+  const tc=['#00e5b0','#9b7fe8','#f4a35a','#e87fa3','#5b9cf6','#4caf82'];
+  el.innerHTML=themes.length ? themes.map((t,i)=>`<div class="theme-chip"><div class="theme-dot" style="background:${tc[i%tc.length]}"></div>${esc(t.topic)} <span style="color:var(--muted);font-size:11px">${t.count}×</span></div>`).join('') : '<span class="muted-text">Keep talking — patterns will appear here 🌱</span>';
+}
+function upLifts(lifts,drains){
+  const le=document.getElementById('liftsEl'),de=document.getElementById('drainsEl');
+  if(le) le.innerHTML=lifts.length?lifts.map(l=>`<div class="ld-item">${esc(l)}</div>`).join(''):'<div class="ld-empty">still learning…</div>';
+  if(de) de.innerHTML=drains.length?drains.map(l=>`<div class="ld-item">${esc(l)}</div>`).join(''):'<div class="ld-empty">still learning…</div>';
+}
+function upHighlights(h){
+  const el=document.getElementById('highlightsEl'); if(!el) return;
+  el.innerHTML=h.length ? h.slice(0,3).map(x=>`<div class="highlight-item" style="--accent:${x.color||'var(--teal)'}"><div class="hi-date">${esc(x.date||'')}</div><div class="hi-text">${esc(x.text)}</div><div class="hi-mood">${esc(x.mood||'')}</div></div>`).join('') : '<div class="muted-text" style="padding:20px 0">Your highlights will appear here as you chat 🌸</div>';
+}
+function upStreak(days){
+  const el=document.getElementById('streakRow'); if(!el) return;
+  const today=new Date(),html=[];
+  for(let i=29;i>=0;i--){ const d=new Date(today); d.setDate(d.getDate()-i); const str=d.toISOString().slice(0,10); const cls=i===0?'today':(days||[]).includes(str)?'active':''; html.push(`<div class="streak-day ${cls}">${d.getDate()}</div>`); }
+  el.innerHTML=html.join('');
+}
+function upSeesYou(p){
+  const card=document.getElementById('seesYouCard'),grid=document.getElementById('seesYouGrid'); if(!card||!grid) return;
+  const entries=[
+    {key:'how_to_talk_to_them',label:'💬 How to talk to you',color:'#00e5b0'},
+    {key:'communication_style',label:'✍️ Your style',color:'#9b7fe8'},
+    {key:'preferred_language',label:'🗣 You usually speak in',color:'#f4a35a'},
+    {key:'personality_traits',label:'🌟 Your personality',color:'#e87fa3'},
+    {key:'loves',label:'☀️ What lights you up',color:'#00e5b0'},
+    {key:'stressors',label:'🌧 What weighs on you',color:'#f4a35a'},
+    {key:'hates',label:'🚫 What you dislike',color:'#ff6b6b'},
+    {key:'people_mentioned',label:'👥 People in your life',color:'#9b7fe8'},
+  ];
+  const filled=entries.filter(e=>{ const v=p[e.key]; return v&&(Array.isArray(v)?v.length>0:String(v).trim()); });
+  if(!filled.length){ card.style.display='none'; return; }
+  card.style.display='block';
+  grid.innerHTML=filled.map(e=>{ const val=p[e.key]; const disp=Array.isArray(val)?val.map(v=>`<span class="sees-tag">${esc(v)}</span>`).join(''):`<span style="font-size:13px;color:var(--text)">${esc(val)}</span>`; return `<div class="sees-item" style="border-left:3px solid ${e.color}"><div class="sees-label">${e.label}</div><div class="sees-tags">${disp}</div></div>`; }).join('');
+}
+
+// ── Load ─────────────────────────────────────────────────────
+let loaded=false;
+async function load(){
+  try{
+    const res=await fetch(`/api/dashboard/${cid}`);
+    if(res.status===401){ location.href='/login'; return; }
+    if(!res.ok) throw new Error(res.status);
+    const d=await res.json();
+    upHero(d);
+    updateChart(d.emotion_timeline||[]);
+    upVibes(d.vibe_counts||d.emotion_counts||{});
+    upThemes(d.conversation_themes||[]);
+    upLifts(d.what_lifts||[],d.what_drains||[]);
+    upHighlights(d.highlights||[]);
+    upStreak(d.session_days||[]);
+    upSeesYou(d.personality_profile||{});
+    if(!loaded){ loaded=true; document.getElementById('page').style.opacity='1'; }
+  }catch(e){
+    console.error('[Dashboard]',e);
+    if(!loaded) document.getElementById('heroDesc').textContent="Couldn't load — is the server running?";
+  }
+}
+
+addEventListener('DOMContentLoaded',()=>{ load(); setInterval(load,8000); });
+function esc(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# Runtime data — never commit real user data
+data/
+__pycache__/
+*.pyc
+.env
+*.log
